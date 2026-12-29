@@ -10,6 +10,9 @@ import (
 
 // BuildImages builds image subtree
 func BuildImages(s *session, i string) error {
+	if s.f.Tree.Get(i) == nil {
+		return fmt.Errorf("unknown image %q", i)
+	}
 	ims := getImages(s, i)
 
 	for _, im := range ims {
@@ -40,7 +43,10 @@ func BuildImages(s *session, i string) error {
 }
 
 func BuildGroup(s *session, g string) error {
-	names := s.f.Groups[g]
+	names, ok := s.f.Groups[g]
+	if !ok {
+		return fmt.Errorf("unknown group %q", g)
+	}
 	for _, name := range names {
 		if s.dryRun {
 			// In dry-run mode, just print what would be done
